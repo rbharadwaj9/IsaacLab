@@ -43,13 +43,13 @@ setup_directories
 cp -r $CLUSTER_ISAAC_SIM_CACHE_DIR $TMPDIR
 
 # make sure logs directory exists (in the permanent isaaclab directory)
-mkdir -p "$CLUSTER_ISAACLAB_DIR/logs"
-touch "$CLUSTER_ISAACLAB_DIR/logs/.keep"
+mkdir -p "$CLUSTER_WORKSPACE_DIR/$ISAACLAB_DIR/logs"
+touch "$CLUSTER_WORKSPACE_DIR/$ISAACLAB_DIR/logs/.keep"
 
-# copy the temporary isaaclab directory with the latest changes to the compute node
+# copy the workspace to the temporary isaaclab directory with the latest changes to the compute node
 cp -r $1 $TMPDIR
 # Get the directory name
-dir_name=$(basename "$1")
+WORKSPACE_DIRNAME=$(basename "$1")
 
 # copy container to the compute node
 tar -xf $CLUSTER_SIF_PATH/$2.tar  -C $TMPDIR
@@ -66,10 +66,11 @@ singularity exec \
     -B $TMPDIR/docker-isaac-sim/logs:${DOCKER_USER_HOME}/.nvidia-omniverse/logs:rw \
     -B $TMPDIR/docker-isaac-sim/data:${DOCKER_USER_HOME}/.local/share/ov/data:rw \
     -B $TMPDIR/docker-isaac-sim/documents:${DOCKER_USER_HOME}/Documents:rw \
-    -B $TMPDIR/$dir_name:/workspace/isaaclab:rw \
-    -B $CLUSTER_ISAACLAB_DIR/logs:/workspace/isaaclab/logs:rw \
+    -B $TMPDIR/$WORKSPACE_DIRNAME/$ISAACLAB_DIR:/workspace/isaaclab:rw \
+    -B $TMPDIR/$WORKSPACE_DIRNAME/$PACKAGES_DIR:/workspace/packages:rw \
+    -B $CLUSTER_WORKSPACE_DIR/$ISAACLAB_DIR/logs:/workspace/isaaclab/logs:rw \
     --nv --writable --containall $TMPDIR/$2.sif \
-    bash -c "export ISAACLAB_PATH=/workspace/isaaclab && cd /workspace/isaaclab && /isaac-sim/python.sh ${CLUSTER_PYTHON_EXECUTABLE} ${@:3}"
+    /workspace/${ISAACLAB_DIR}/docker/cluster/invoke_job.sh ${CLUSTER_PYTHON_EXECUTABLE} ${@:3}
 
 # copy resulting cache files back to host
 rsync -azPv $TMPDIR/docker-isaac-sim $CLUSTER_ISAAC_SIM_CACHE_DIR/..

@@ -116,9 +116,17 @@ services:
 
   isaac-lab-rl_map_adapt:
     # profiles: [ "rl_map_adapt" ]
-    image: isaac-lab-base${DOCKER_NAME_SUFFIX-}
-    env_file: ./.env.rl_map_adapt
-    container_name: isaac-lab-rl-map-adapt${DOCKER_NAME_SUFFIX-}
+    env_file:
+      - .env.base
+      - .env.rl_map_adapt
+    build:
+      context: ../../
+      dockerfile: IsaacLab/docker/Dockerfile.rl_map_adapt
+      args:
+        - PACKAGES_PATH_ARG=${DOCKER_PACKAGE_PATH}
+        - DOCKER_NAME_SUFFIX=${DOCKER_NAME_SUFFIX-}
+    image: isaac-lab-rl_map_adapt${DOCKER_NAME_SUFFIX-}
+    container_name: isaac-lab_rl_map_adapt${DOCKER_NAME_SUFFIX-}
     environment: *default-isaac-lab-environment
     volumes: *default-isaac-lab-volumes
     network_mode: host

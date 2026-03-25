@@ -88,7 +88,7 @@ submit_job() {
             ;;
     esac
 
-    ssh $CLUSTER_LOGIN "cd $CLUSTER_ISAACLAB_DIR && bash $CLUSTER_ISAACLAB_DIR/docker/cluster/$job_script_file \"$CLUSTER_ISAACLAB_DIR\" \"isaac-lab-$profile\" ${@}"
+    ssh $CLUSTER_LOGIN "cd $CLUSTER_WORKSPACE_DIR && bash $CLUSTER_WORKSPACE_DIR/$ISAACLAB_DIR/docker/cluster/$job_script_file \"$CLUSTER_WORKSPACE_DIR\" \"isaac-lab-$profile\" ${@}"
 }
 
 #==
@@ -190,14 +190,14 @@ case $command in
         # Get current date and time
         current_datetime=$(date +"%Y%m%d_%H%M%S")
         # Append current date and time to CLUSTER_ISAACLAB_DIR
-        CLUSTER_ISAACLAB_DIR="${CLUSTER_ISAACLAB_DIR}_${current_datetime}"
+        CLUSTER_WORKSPACE_DIR="${CLUSTER_WORKSPACE_DIR}_${current_datetime}"
         # Check if singularity image exists on the remote host
         check_singularity_image_exists isaac-lab-$profile
         # make sure target directory exists
-        ssh $CLUSTER_LOGIN "mkdir -p $CLUSTER_ISAACLAB_DIR"
+        ssh $CLUSTER_LOGIN "mkdir -p $CLUSTER_WORKSPACE_DIR"
         # Sync Isaac Lab code
         echo "[INFO] Syncing Isaac Lab code..."
-        rsync -rh  --exclude="*.git*" --filter=':- .dockerignore'  /$SCRIPT_DIR/../.. $CLUSTER_LOGIN:$CLUSTER_ISAACLAB_DIR
+        rsync -rh  --exclude="*.git*" --filter=':- .dockerignore'  /$SCRIPT_DIR/../../.. $CLUSTER_LOGIN:$CLUSTER_WORKSPACE_DIR
         # execute job script
         echo "[INFO] Executing job script..."
         # check whether the second argument is a profile or a job argument

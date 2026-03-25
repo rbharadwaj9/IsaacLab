@@ -1,0 +1,20 @@
+# Everything past this stage is to install and get external isaac lab packages
+
+# What is the docker name suffix for the base image to load? (defaults to empty string)
+ARG DOCKER_NAME_SUFFIX=""
+
+FROM isaac-lab-base${DOCKER_NAME_SUFFIX} AS base
+
+# Arguments
+# Path to external packages
+ARG PACKAGES_PATH_ARG
+ENV PACKAGES_PATH=${PACKAGES_PATH_ARG}
+
+COPY ./packages ${PACKAGES_PATH}
+COPY ./IsaacLab/docker/install_packages.sh ${ISAACLAB_PATH}/docker/install_packages.sh
+
+
+# Call install scripts
+RUN ${ISAACLAB_PATH}/docker/install_packages.sh
+
+WORKDIR ${ISAACLAB_PATH}
