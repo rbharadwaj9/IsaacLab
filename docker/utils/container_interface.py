@@ -65,6 +65,7 @@ class ContainerInterface:
             # Silently correct from isaaclab to base, because isaaclab is a commonly passed arg
             # but not a real profile
             self.profile = "base"
+        self.prefix = ""
 
         # set the docker image and container name suffix
         if suffix is None or suffix == "":
@@ -164,6 +165,25 @@ class ContainerInterface:
             subprocess.run(cmd, check=False, cwd=self.context_dir, env=self.environ)
             print(f"[INFO] Finished building the docker image for the profile '{self.profile}'.\n")
 
+    def devcStart(self):
+        """Build and start the Docker container using the devcontainer cli interface"""
+        print(
+            f"[INFO] Invoking devcontainer for building the docker image and starting the container '{self.container_name}' in the"
+            " background...\n"
+        )
+        # Check if the container history file exists
+        container_history_file = self.context_dir / ".isaac-lab-docker-history"
+        if not container_history_file.exists():
+            # Create the file with sticky bit on the group
+            container_history_file.touch(mode=0o2644, exist_ok=True)
+
+        # build the image for the base profile if not running base (up will build base already if profile is base)
+        cmd = (
+            ["devcontainer", "up"]
+            + ["--workspace-folder", str(self.context_dir.parent)]
+        )
+        subprocess.run(cmd, check=False, cwd=self.context_dir, env=self.environ)
+
     def start(self):
         """Build and start the Docker container using the Docker compose command."""
         print(
@@ -203,16 +223,13 @@ class ContainerInterface:
         Raises:
             RuntimeError: If the container is not running.
         """
-        if self.is_container_running():
-            print(f"[INFO] Entering the existing '{self.container_name}' container in a bash session...\n")
-            cmd = (
-                ["docker", "exec", "--interactive", "--tty"]
-                + (["-e", f"DISPLAY={os.environ['DISPLAY']}"] if "DISPLAY" in os.environ else [])
-                + [self.container_name, "bash"]
-            )
-            subprocess.run(cmd)
-        else:
-            raise RuntimeError(f"The container '{self.container_name}' is not running.")
+        print(f"[INFO] Entering the existing '{self.container_name}' container in a bash session...\n")
+        cmd = (
+            ["docker", "compose", "exec", "--interactive", "--tty"]
+            + (["-e", f"DISPLAY={os.environ['DISPLAY']}"] if "DISPLAY" in os.environ else [])
+            + [self.service_name, "bash"]
+        )
+        subprocess.run(cmd)
 
     def stop(self):
         """Stop the running container using the Docker compose command."""

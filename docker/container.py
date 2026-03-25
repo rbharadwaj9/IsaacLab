@@ -78,6 +78,9 @@ def parse_cli_args() -> argparse.Namespace:
     subparsers.add_parser(
         "enter", help="Begin a new bash process within an existing Isaac Lab container.", parents=[parent_parser]
     )
+    subparsers.add_parser(
+        "devstart", help="Build and start the docker image using devcontainer for custom extensions", parents=[parent_parser]
+    )
     config = subparsers.add_parser(
         "config",
         help=(
@@ -133,6 +136,16 @@ def main(args: argparse.Namespace):
             ci.environ.update(x11_envar)
         # build the image
         ci.build()
+    elif args.command == "devstart":
+        # check if x11 forwarding is enabled
+        x11_outputs = x11_utils.x11_check(ci.statefile)
+        # if x11 forwarding is enabled, add the x11 yaml and environment variables
+        if x11_outputs is not None:
+            (x11_yaml, x11_envar) = x11_outputs
+            ci.add_yamls += x11_yaml
+            ci.environ.update(x11_envar)
+        # start the container
+        ci.devcStart()
     elif args.command == "start":
         # check if x11 forwarding is enabled
         x11_outputs = x11_utils.x11_check(ci.statefile)
