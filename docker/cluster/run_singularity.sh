@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-echo "(run_singularity.py): Called on compute node from current isaaclab directory $1 with container profile $2 and arguments ${@:3}"
+echo "(run_singularity.sh): Called on compute node from current isaaclab directory $1 with container profile $2 and arguments ${@:3}"
 
 #==
 # Helper functions
@@ -70,7 +70,7 @@ singularity exec \
     -B $TMPDIR/$WORKSPACE_DIRNAME/$PACKAGES_DIR:/workspace/packages:rw \
     -B $CLUSTER_WORKSPACE_DIR/$ISAACLAB_DIR/logs:/workspace/isaaclab/logs:rw \
     --nv --writable --containall $TMPDIR/$2.sif \
-    /workspace/${ISAACLAB_DIR}/docker/cluster/invoke_job.sh ${CLUSTER_PYTHON_EXECUTABLE} ${@:3}
+    /workspace/isaaclab/docker/cluster/invoke_job.sh ${CLUSTER_PYTHON_EXECUTABLE} ${@:3}
 
 # copy resulting cache files back to host
 rsync -azPv $TMPDIR/docker-isaac-sim $CLUSTER_ISAAC_SIM_CACHE_DIR/..

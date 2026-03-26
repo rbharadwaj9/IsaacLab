@@ -17,4 +17,4 @@ COPY ./IsaacLab/docker/install_packages.sh ${ISAACLAB_PATH}/docker/install_packa
 # Call install scripts
 RUN ${ISAACLAB_PATH}/docker/install_packages.sh
 
-WORKDIR ${ISAACLAB_PATH}
+WORKDIR /workspace

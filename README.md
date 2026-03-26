@@ -1,5 +1,40 @@
 ![Isaac Lab](docs/source/_static/isaaclab.jpg)
 
+
+# Setup Cluster Training
+
+Everything on the cluster is setup to be able to run isaac lab via docker.
+We use `IsaacLab/docker/cluster/cluster_interface.sh` to do all our work.
+
+The workflow is as follows:
+1. Configure `./docker/cluster/submit_job_slurm.sh`: Main things would be the mail-user, time to allow for training, any custom naming etc. This tells the cluster how much resources we need to run the job. This invokes other scripts to basically setup isaac and our packages to be able to run. the script is `run_singularity.sh` but it's controlled by environment variables
+
+## Configuring the runtime parameters
+Confiure `./docker/cluster/.env.cluster` with how we want to run the job. Main things to configure:
+1. `CLUSTER_LOGIN`. This needs to be an ssh host. Either user@address or any preconfigured ssh host from `~/.ssh/config`. Current configuration expects a Host called `infk` in the `~/.ssh/config`
+1. `CLUSTER_PYTHON_EXECUTABLE` with a path to what script we want to run. This also uses the `EXECUTE_PACKAGE_DIRNAME` to cd and thus the path of the script is relative to the package we would like to be in.
+
+## Executing Jobs
+Once the script path is given and the cluster login is setup, simply call:
+```
+./docker/cluster/cluster_interface.sh job rl_map_adapt <script specific args>
+```
+Script specific args get propagated to the script without any changes.
+
+Example to run training (assuming the CLUSTER_PYTHON_EXECUTABLE is set to `scripts/rsl_rl/train.py`):
+```
+./docker/cluster/cluster_interface.sh job rl_map_adapt --task Template-Rl-Map-Adapted-v0 --num_envs 10 --headless
+
+```
+
+The helper scripts handle all the work to copy over the latest code from the workspace so it in a sense "hot reloads" without any git/syncing required to happen manually.
+
+## Tracking Job Progress
+Every invocation will create a local workspace `workspace_<datetimestamp>`. This folder will hold the copy of the code that is run, additionally there will be a `slurm.out` file that will contain terminal output from the job. This path can be configured in the `submit_job_slurm.sh`
+
+## TODOs
+- [ ] Not quite clear how the artifacts from training or video recordings are stored and sent back for analysis but this will happen eventually.
+
 ---
 
 # Isaac Lab
